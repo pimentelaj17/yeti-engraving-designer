@@ -119,7 +119,10 @@ app.post('/api/order', async (req, res) => {
     res.json({ ok: true });
   } catch (err) {
     console.error('Failed to send design email:', err);
-    res.status(500).json({ error: 'Could not send the design. Please try again.' });
+    res.status(500).json({
+      error: 'Could not send the design. Please try again.',
+      detail: err.code || err.responseCode || err.message || null,
+    });
   }
 });
 

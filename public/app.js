@@ -5,7 +5,8 @@ const ctx = canvas.getContext('2d');
 const state = {
   mode: 'text',
   text: 'Adventure Awaits',
-  font: 'Playfair Display',
+  font: 'F2 - Great Vibes', // label shown to the engraver in the email
+  fontCss: 'Great Vibes', // actual web font used to render the preview
   fontSize: 44,
   orientation: 'horizontal',
   curve: 40,
@@ -114,7 +115,7 @@ function drawArt() {
 function drawText() {
   const text = state.text || '';
   ctx.fillStyle = state.color;
-  ctx.font = `${state.fontSize}px "${state.font}"`;
+  ctx.font = `${state.fontSize}px "${state.fontCss}"`;
   ctx.textBaseline = 'middle';
   ctx.shadowColor = 'rgba(0,0,0,0.25)';
   ctx.shadowBlur = 2;
@@ -198,7 +199,7 @@ function shade(hex, amt) {
 }
 
 function ensureFontThenDraw() {
-  const spec = `${state.fontSize}px "${state.font}"`;
+  const spec = `${state.fontSize}px "${state.fontCss}"`;
   if (document.fonts && document.fonts.load) {
     document.fonts.load(spec).then(draw).catch(draw);
   } else {
@@ -221,7 +222,11 @@ document.querySelectorAll('.tab').forEach((tab) => {
 });
 
 $('text').addEventListener('input', (e) => { state.text = e.target.value; draw(); });
-$('font').addEventListener('change', (e) => { state.font = e.target.value; ensureFontThenDraw(); });
+$('font').addEventListener('change', (e) => {
+  state.font = e.target.value;
+  state.fontCss = e.target.selectedOptions[0].dataset.css || e.target.value;
+  ensureFontThenDraw();
+});
 $('fontSize').addEventListener('input', (e) => {
   state.fontSize = +e.target.value; $('fontSizeVal').textContent = e.target.value; ensureFontThenDraw();
 });
