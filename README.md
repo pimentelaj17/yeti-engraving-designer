@@ -57,16 +57,17 @@ git push -u origin main
 ```
 
 ### Keep it awake (no cold starts)
-Render's free tier sleeps after ~15 min idle. This repo includes a GitHub Actions
-workflow (`.github/workflows/keep-awake.yml`) that pings the site every 10 minutes
-so it stays awake. To turn it on after deploying:
+Render's free tier sleeps after ~15 min idle. Keep it awake for free with an
+external uptime monitor that pings your health URL every few minutes (a sleeping
+app cannot wake itself, so the ping must come from outside):
 
-1. In your GitHub repo: **Settings -> Secrets and variables -> Actions -> Variables**.
-2. **New repository variable**: name `HEALTH_URL`, value your Render health URL, e.g.
+1. Sign up free at https://uptimerobot.com (or https://cron-job.org).
+2. Add a new **HTTP(s) monitor** pointing at your Render health URL, e.g.
    `https://yeti-engraving-designer.onrender.com/api/health`.
+3. Set the check interval to 5 minutes.
 
-That's it. The pinger runs automatically. (A sleeping app can't wake itself, so the
-ping must come from outside, which is exactly what GitHub Actions does here.)
+That keeps the app warm 24/7 at no cost, and doubles as an uptime alert if the
+site ever goes down.
 
 ### Other hosts
 The app is a plain Node/Express server, so it also runs on any Node platform
