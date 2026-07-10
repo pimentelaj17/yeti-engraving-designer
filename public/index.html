@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Your YETI 20oz Engraving</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Great+Vibes&family=Pacifico&family=Playfair+Display:wght@600&family=Montserrat:wght@600&family=Oswald:wght@500&family=Bebas+Neue&family=Lobster&family=Satisfy&family=Anton&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>YETI 20oz Rambler &mdash; Engraving Designer</h1>
+    <p>Preview your custom engraving, then send it to us to make.</p>
+  </header>
+
+  <main class="layout">
+    <section class="preview-pane">
+      <div class="canvas-wrap">
+        <canvas id="tumbler" width="520" height="720" aria-label="Tumbler preview"></canvas>
+      </div>
+      <p class="hint">Tip: drag your text or image on the tumbler to reposition it.</p>
+    </section>
+
+    <section class="controls" aria-label="Design controls">
+      <div class="tabs">
+        <button class="tab active" data-mode="text" type="button">Text</button>
+        <button class="tab" data-mode="image" type="button">Image / Logo</button>
+      </div>
+
+      <!-- TEXT CONTROLS -->
+      <div id="text-controls" class="control-group">
+        <label>Your text
+          <textarea id="text" rows="2" placeholder="e.g. Adventure Awaits">Adventure Awaits</textarea>
+        </label>
+
+        <label>Font
+          <select id="font">
+            <option value="Great Vibes" style="font-family:'Great Vibes';">Great Vibes (script)</option>
+            <option value="Dancing Script">Dancing Script (script)</option>
+            <option value="Satisfy">Satisfy (script)</option>
+            <option value="Pacifico">Pacifico (fun script)</option>
+            <option value="Lobster">Lobster (bold script)</option>
+            <option value="Playfair Display" selected>Playfair Display (serif)</option>
+            <option value="Montserrat">Montserrat (clean sans)</option>
+            <option value="Oswald">Oswald (condensed)</option>
+            <option value="Bebas Neue">Bebas Neue (tall caps)</option>
+            <option value="Anton">Anton (heavy)</option>
+          </select>
+        </label>
+
+        <label>Font size <span id="fontSizeVal" class="val">44</span>
+          <input type="range" id="fontSize" min="14" max="120" value="44" />
+        </label>
+
+        <label>Orientation
+          <select id="orientation">
+            <option value="horizontal" selected>Horizontal</option>
+            <option value="curve-up">Curved (arch up)</option>
+            <option value="curve-down">Curved (arch down)</option>
+            <option value="vertical">Vertical (stacked)</option>
+          </select>
+        </label>
+
+        <label id="curve-row">Curve amount <span id="curveVal" class="val">40</span>
+          <input type="range" id="curve" min="10" max="90" value="40" />
+        </label>
+      </div>
+
+      <!-- IMAGE CONTROLS -->
+      <div id="image-controls" class="control-group" hidden>
+        <label class="file-label">Upload image or logo
+          <input type="file" id="imageFile" accept="image/png,image/jpeg,image/svg+xml" />
+        </label>
+        <label>Image size <span id="scaleVal" class="val">100</span>%
+          <input type="range" id="scale" min="20" max="250" value="100" />
+        </label>
+        <p class="hint">PNG with a transparent background works best for engraving.</p>
+      </div>
+
+      <!-- SHARED CONTROLS -->
+      <div class="control-group">
+        <label>Rotation <span id="rotationVal" class="val">0</span>&deg;
+          <input type="range" id="rotation" min="-45" max="45" value="0" />
+        </label>
+
+        <div class="row">
+          <label>Engraving color
+            <input type="color" id="color" value="#e9e9ec" />
+          </label>
+          <label>Tumbler color
+            <select id="tumblerColor">
+              <option value="#8a8d93" selected>Stainless</option>
+              <option value="#101114">Black</option>
+              <option value="#1f3a5f">Navy</option>
+              <option value="#2f5d50">Camp Green</option>
+              <option value="#b23a48">Rescue Red</option>
+              <option value="#d9c4a9">Sandstone</option>
+              <option value="#e7e3dd">White</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="align-buttons" role="group" aria-label="Alignment presets">
+          <button type="button" data-align="left">Left</button>
+          <button type="button" data-align="center" class="active">Center</button>
+          <button type="button" data-align="right">Right</button>
+          <button type="button" data-reset="1" class="reset">Reset position</button>
+        </div>
+      </div>
+
+      <form id="orderForm" class="order-form">
+        <h2>Send this design to the shop</h2>
+        <label>Your name <input type="text" id="custName" required /></label>
+        <label>Your email <input type="email" id="custEmail" required /></label>
+        <label>Notes for the engraver
+          <textarea id="notes" rows="2" placeholder="Etsy order #, special requests, etc."></textarea>
+        </label>
+        <button type="submit" id="submitBtn" class="primary">Send my design</button>
+        <p id="status" class="status" role="status"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
