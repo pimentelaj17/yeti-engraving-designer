@@ -37,10 +37,40 @@ preview on the tumbler, and email the finished design + engraving specs to your 
    ```
    Open http://localhost:3000
 
-## Deploying
-Host on any Node platform (Render, Railway, Fly.io, a VPS, etc.). Set the same
-environment variables from `.env` in the host's config. The tool is a single
-Express app that serves the static front-end and handles the `/api/order` email send.
+## Deploying free on Render
+
+This repo includes `render.yaml` so Render sets everything up automatically.
+
+1. Push this project to a GitHub repo (see below).
+2. Go to https://dashboard.render.com -> **New** -> **Blueprint**.
+3. Connect your GitHub repo. Render reads `render.yaml` and creates a free web service.
+4. When prompted, fill in the secret env vars: `ORDER_TO_EMAIL`, `ORDER_FROM_EMAIL`,
+   `SMTP_USER`, `SMTP_PASS` (Gmail App Password). The SMTP host/port are preset.
+5. Click deploy. You get a public link like `https://yeti-engraving-designer.onrender.com`.
+   Share that link on Etsy or anywhere.
+
+### Push to GitHub
+```
+git remote add origin https://github.com/<your-username>/<repo-name>.git
+git branch -M main
+git push -u origin main
+```
+
+### Keep it awake (no cold starts)
+Render's free tier sleeps after ~15 min idle. This repo includes a GitHub Actions
+workflow (`.github/workflows/keep-awake.yml`) that pings the site every 10 minutes
+so it stays awake. To turn it on after deploying:
+
+1. In your GitHub repo: **Settings -> Secrets and variables -> Actions -> Variables**.
+2. **New repository variable**: name `HEALTH_URL`, value your Render health URL, e.g.
+   `https://yeti-engraving-designer.onrender.com/api/health`.
+
+That's it. The pinger runs automatically. (A sleeping app can't wake itself, so the
+ping must come from outside, which is exactly what GitHub Actions does here.)
+
+### Other hosts
+The app is a plain Node/Express server, so it also runs on any Node platform
+(a VPS, etc.). Just set the same environment variables from `.env`.
 
 ## Files
 - `server.js` — Express server + nodemailer email delivery
