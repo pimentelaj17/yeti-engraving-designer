@@ -65,28 +65,20 @@ app.post('/api/order', async (req, res) => {
     if (!name || !email) {
       return res.status(400).json({ error: 'Name and email are required.' });
     }
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER) {
+    const useResend = !!process.env.RESEND_API_KEY;
+    if (!useResend && (!process.env.SMTP_HOST || !process.env.SMTP_USER)) {
       return res.status(500).json({
-        error: 'Email is not configured on the server. Copy .env.example to .env and fill it in.',
+        error: 'Email is not configured on the server. Set RESEND_API_KEY (recommended) or SMTP_* vars.',
       });
     }
 
-    const attachments = [];
+    const files = [];
     if (previewImage && previewImage.startsWith('data:image')) {
-      attachments.push({
-        filename: 'tumbler-preview.png',
-        content: previewImage.split('base64,')[1],
-        encoding: 'base64',
-        cid: 'preview',
-      });
+      files.push({ filename: 'tumbler-preview.png', base64: previewImage.split('base64,')[1] });
     }
     if (artworkImage && artworkImage.startsWith('data:image')) {
       const ext = artworkImage.substring(11, artworkImage.indexOf(';')) || 'png';
-      attachments.push({
-        filename: `customer-artwork.${ext}`,
-        content: artworkImage.split('base64,')[1],
-        encoding: 'base64',
-      });
+      files.push({ filename: `customer-artwork.${ext}`, base64: artworkImage.split('base64,')[1] });
     }
 
     const html = `
@@ -102,19 +94,44 @@ app.post('/api/order', async (req, res) => {
         <table style="border-collapse:collapse;border:1px solid #eee;margin-bottom:16px;">
           ${specRows(specs)}
         </table>
-        <h3 style="margin:0 0 8px;">Preview</h3>
-        ${attachments.some((a) => a.cid === 'preview') ? '<img src="cid:preview" alt="Tumbler preview" style="max-width:320px;border:1px solid #ddd;border-radius:8px;" />' : '<p>No preview image attached.</p>'}
+        <p style="color:#555;">The tumbler preview image${files.length > 1 ? ' and the customer artwork are' : ' is'} attached to this email.</p>
       </div>`;
 
-    const transporter = buildTransporter();
-    await transporter.sendMail({
-      from: process.env.ORDER_FROM_EMAIL || process.env.SMTP_USER,
-      to: process.env.ORDER_TO_EMAIL || process.env.SMTP_USER,
-      replyTo: email,
-      subject: `New tumbler design from ${name}`,
-      html,
-      attachments,
-    });
+    const subject = `New tumbler design from ${name}`;
+    const to = process.env.ORDER_TO_EMAIL || process.env.SMTP_USER;
+
+    if (useResend) {
+      const from = process.env.RESEND_FROM || 'Visionary Engraving <onboarding@resend.dev>';
+      const resp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to,
+          reply_to: email,
+          subject,
+          html,
+          attachments: files.map((f) => ({ filename: f.filename, content: f.base64 })),
+        }),
+      });
+      if (!resp.ok) {
+        const detail = await resp.text();
+        throw new Error(`Resend ${resp.status}: ${detail}`);
+      }
+    } else {
+      const transporter = buildTransporter();
+      await transporter.sendMail({
+        from: process.env.ORDER_FROM_EMAIL || process.env.SMTP_USER,
+        to,
+        replyTo: email,
+        subject,
+        html,
+        attachments: files.map((f) => ({ filename: f.filename, content: f.base64, encoding: 'base64' })),
+      });
+    }
 
     res.json({ ok: true });
   } catch (err) {
